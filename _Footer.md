@@ -1,1 +1,1 @@
-< Back to [[Home]] |----------| [Source Code](https://github.com/Clashsoft/Dyvil) >
+◀︎ Back to [[Home]] ⎮ View the [Source Code](https://github.com/Clashsoft/Dyvil) ▶︎
