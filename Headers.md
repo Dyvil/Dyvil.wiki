@@ -82,6 +82,8 @@ which adds all array utility classes in the `dyvil.array` package to the current
 
 ## Operator Definitions
 
+Headers (Header Files and class file headers) are the only place where it is allowed to define [[Custom Operators|Operators#Custom Operators]].
+
 ## Type Aliases
 
 ## Header Files
