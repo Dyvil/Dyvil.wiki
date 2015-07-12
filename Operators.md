@@ -31,7 +31,7 @@ To be JVM-compatible, these names have to be replaced by the compiler according 
 
 For example, an operator `+*` would be replaced with `$plus$times`.
 
-## Operator Definitions
+## Custom Operators
 
 Operator Definitions can be declared in Header Files or in the header of a class file with the type of the operator, the keyword `operator` and the name, optionally followed by additional properties for `infix` operators.
 
@@ -47,7 +47,7 @@ infix operator +- { none,            120 }
                     ^ associativity  ^ precedence
 ```
 
-### Associativity
+## Associativity
 
 The **Associativity** of an infix operator is either `none`, `left` or `right`, and is the first value inside the curly brackets for infix operator declarations. It describes how the parser should handle expressions the same operator is applied directly after itself, as shown below
 
@@ -66,7 +66,7 @@ Depending on the `[associativity]`, the expression can be evaluated in different
 
 If the associativity of the `+-` operator is set to `none`, in expression like the above is disallowed, and parenthesis have to be placed explicitly. Otherwise, the compiler will cause a Syntax Error.
 
-### Precedence
+## Precedence
 
 The **Precedence** of an infix operator defines the order in which different infix operator are applied, where the operator with the highest precedence is applied first. For example, an expression
 
