@@ -2,17 +2,18 @@ The **Lang Header** is a special [[Header|Headers]] file within the `dyvil.lang`
 
 ### Classes
 
-1. All Types in the `dyvil.lang` package
-2. All Types in the `java.lang` package
-3. All Types in the `dyvil.collection` package, including
+- All Types in the `dyvil.lang` package
+- All Types in the `java.lang` package
+- All Types in the `dyvil.collection` package, including
    - [[Collection|Collections]]
    - [[List|Collections#Lists]]
    - [[Set|Collections#Sets]]
    - [[Map|Collections#Maps]]
    - [[Matrix|Collections#Matrices]]
    - [[Range|Ranges]]
-4. `dyvil.io.`[[Console|I/O]]
-5. `dyvil.random.`[[Random]]
+- `dyvil.io.`[[Console|I/O]]
+- `dyvil.random.`[[Random]]
+- `dyvil.function.PartialFunction`
 
 ### [[Type Aliases|Headers#Type Aliases]]
 
