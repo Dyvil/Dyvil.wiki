@@ -13,7 +13,7 @@ public class HelloWorld
 
 ##Explanation
 
-###The [[Header]]
+###The [[Header|Headers]]
 
 The header of this program only consists of the package declaration, which ensures that the file is in the correct place. The package declaration `dyvil.example` requires the class file to be in a folder structure like this
 
@@ -23,7 +23,7 @@ The header of this program only consists of the package declaration, which ensur
     - HelloWorld.dyv
 ```
 
-The HelloWorld class does not need any import declarations due to it's simplicity. However, in most classes `import` and `using` will be used quite commonly, and information about them can be found on [[Import and Using]].
+The HelloWorld class does not need any import declarations due to it's simplicity. However, in most classes `import` and `using` will be used quite commonly, and information about them can be found on [[Import and Using|Headers#Imports and Using]].
 
 ##The [[Class Declaration|Classes#Declaration]]
 
