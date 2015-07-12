@@ -1,4 +1,4 @@
-The following tutorial will guide you through the creation of a simple `Hello World!` program in Dyvil. It only includes the source code and it's explanation, information about how to setup a workspace and how to compile the program can be found in [Setup]().
+The following tutorial will guide you through the creation of a simple `Hello World!` program in Dyvil. It only includes the source code and it's explanation, information about how to setup a workspace and how to compile the program can be found in [[Setup]].
 
 ##Source Code
 
@@ -13,7 +13,7 @@ public class HelloWorld
 
 ##Explanation
 
-###The [Header]()
+###The [[Header]]
 
 The header of this program only consists of the package declaration, which ensures that the file is in the correct place. The package declaration `dyvil.example` requires the class file to be in a folder structure like this
 
@@ -23,7 +23,7 @@ The header of this program only consists of the package declaration, which ensur
     - HelloWorld.dyv
 ```
 
-The HelloWorld class does not need any import declarations due to it's simplicity. However, in most classes `import` and `using` will be used quite commonly, and information about them can be found on [Import and Using]().
+The HelloWorld class does not need any import declarations due to it's simplicity. However, in most classes `import` and `using` will be used quite commonly, and information about them can be found on [[Import and Using]].
 
 ##The [Class Declaration]()
 
@@ -35,7 +35,7 @@ The `main` Method is the entry point of all Java and Dyvil applications. However
 
     java HelloWorld.class
 
-and since the compiler allows automatic JAR generation, the main type has to be specified in the compiler configuration file. This also allows the compiler to run tests correctly. How to define the main type in a config file can be found in [Setup]().
+and since the compiler allows automatic JAR generation, the main type has to be specified in the compiler configuration file. This also allows the compiler to run tests correctly. How to define the main type in a config file can be found in [[Setup]].
 
 ###Signature
 
@@ -54,12 +54,16 @@ The `main` method only takes one parameter of type `[String]`, which is the Dyvi
 
 The implementation of the `main` is as simply as it gets: `println "Hello World!"`. Other than in Java, it is possible to declare the body of a method by putting `=` behind it's signature. This allows short methods such as getters to be written in a concise way.
 
-    public String getName() = this.name
+```java
+public String getName() = this.name
+```
 
 Furthermore, for simple method calls with one argument, the parenthesis can be omitted from the call. That means that `println "Hello World!"` is syntactic sugar for `println("Hello World!")`, as is `a b c` for `a.b(c)`.
 
 In this instance, `println` refers to the method `dyvil.lang.Predef#println(String)void`, which itself forwards the argument to `System.out.println(String)`. All methods in `Predef` are implicitly available in the current scope as if they were imported using
 
-    using dyvil.lang.Predef._
+```java
+using dyvil.lang.Predef._
+```
 
-Another important difference between Dyvil and Java is semicolon inference. For example, it is not necessary to put a semicolon behind the package declaration or the body of the main method.
+Another important difference between Dyvil and Java is [[Semicolon Inference]]. For example, it is not necessary to put a semicolon behind the package declaration or the body of the main method.
