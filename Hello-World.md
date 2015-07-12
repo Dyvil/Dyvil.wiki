@@ -25,11 +25,11 @@ The header of this program only consists of the package declaration, which ensur
 
 The HelloWorld class does not need any import declarations due to it's simplicity. However, in most classes `import` and `using` will be used quite commonly, and information about them can be found on [[Import and Using]].
 
-##The [Class Declaration]()
+##The [[Class Declaration]]
 
-Class Declarations in Dyvil work mostly the same as in Java. The `HelloWorld` class implicitly inherits all behaviour from `java.lang.Object`, the base class of all reference types in Dyvil and Java. The `public` keyword in front of the class declaration also works exactly the same as in Java, which means that every class from every package can access the `HelloWorld` class freely.
+Class Declarations in Dyvil work mostly the same as in Java. The `HelloWorld` class implicitly inherits all behaviour from `java.lang.Object`, the base class of all reference [[types|Types]] in Dyvil and Java. The `public` keyword in front of the class declaration also works exactly the same as in Java, which means that every class from every package can access the `HelloWorld` class freely.
 
-##The `main` Method
+##The `main` [[Method|Methods]]
 
 The `main` Method is the entry point of all Java and Dyvil applications. However, to avoid having to manually pass the main type to a `java` command such as
 
