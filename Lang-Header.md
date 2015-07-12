@@ -11,8 +11,8 @@ The **Lang Header** is a special [[Header]] file within the `dyvil.lang` package
    - [[Map|Collection#Maps]]
    - [[Matrix|Collection#Matrices]]
    - [[Range|Ranges]]
-4. [[`dyvil.io.Console`|I/O]]
-5. [[`dyvil.random.Random`|Random]]
+4. `dyvil.io.`[[Console|I/O]]
+5. `dyvil.random.`[[Random]]
 
 ### [[Type Aliases]]
 
