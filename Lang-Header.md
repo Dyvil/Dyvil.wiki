@@ -6,13 +6,13 @@ The **Lang Header** is a special [[Header]] file within the `dyvil.lang` package
 2. All Types in the `java.lang` package
 3. All Types in the `dyvil.collection` package, including
    - [[Collection|Collections]]
-   - List
-   - Set
-   - Map
-   - Matrix
+   - [[List|Collection#Lists]]
+   - [[Set|Collection#Sets]]
+   - [[Map|Collection#Maps]]
+   - [[Matrix|Collection#Matrices]]
    - [[Range|Ranges]]
-4. `dyvil.io.Console`
-5. `dyvil.random.Random`
+4. [[`dyvil.io.Console`|I/O]]
+5. [[`dyvil.random.Random`|Random]]
 
 ### [[Type Aliases]]
 
