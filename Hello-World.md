@@ -25,7 +25,7 @@ The header of this program only consists of the package declaration, which ensur
 
 The HelloWorld class does not need any import declarations due to it's simplicity. However, in most classes `import` and `using` will be used quite commonly, and information about them can be found on [[Import and Using]].
 
-##The [[Class Declaration]]
+##The [[Class Declaration|Classes#Declaration]]
 
 Class Declarations in Dyvil work mostly the same as in Java. The `HelloWorld` class implicitly inherits all behaviour from `java.lang.Object`, the base class of all reference [[types|Types]] in Dyvil and Java. The `public` keyword in front of the class declaration also works exactly the same as in Java, which means that every class from every package can access the `HelloWorld` class freely.
 
@@ -60,10 +60,10 @@ public String getName() = this.name
 
 Furthermore, for simple method calls with one argument, the parenthesis can be omitted from the call. That means that `println "Hello World!"` is syntactic sugar for `println("Hello World!")`, as is `a b c` for `a.b(c)`.
 
-In this instance, `println` refers to the method `dyvil.lang.Predef#println(String)void`, which itself forwards the argument to `System.out.println(String)`. All methods in `Predef` are implicitly available in the current scope as if they were imported using
+In this instance, `println` refers to the method `dyvil.lang.Predef#println(String)void`, which itself forwards the argument to `System.out.println(String)`. All methods in [[Predef]] are implicitly available in the current scope as through the [[Lang Header]] as if they were imported using
 
 ```java
 using dyvil.lang.Predef._
 ```
 
-Another important difference between Dyvil and Java is [[Semicolon Inference]]. For example, it is not necessary to put a semicolon behind the package declaration or the body of the main method.
+Another important difference between Dyvil and Java is [[Semicolon Inference|Syntax#Semicolon Inference]]. For example, it is not necessary to put a semicolon behind the package declaration or the body of the main method.
