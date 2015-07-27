@@ -10,7 +10,7 @@ This page is meant to describe the grammar of a Dyvil file. The following syntax
 
 # The Grammar
 
-Please note that this is not an exact representation of the Dyvil grammar. It does not account for Semicolon Inference or operator precedence, as these are context-dependant and cannot easily be represented in a formal grammar.
+Please note that this is not an exact representation of the Dyvil grammar. It does not account for Semicolon Inference or operator precedence, as these are context-dependant and cannot easily be represented in a formal grammar. Furthermore, it might be possible that the actual Dyvil parser as used by the [[Dyvil Compiler]] accepts a wider grammar, and would not raise an error in cases in which a parser built from this grammar would.
 
 ## Tokens
 
@@ -59,8 +59,8 @@ stringBody : # TODO
 ## Dyvil Files
 
 ```sh
-unit : package? {headerDeclaration}? {classDeclaration}?
-header : package? {headerDeclaration}?
+unit : package? { headerDeclaration }? { classDeclaration }?
+header : package? { headerDeclaration }?
 
 package : 'package' identifier { '.' identifier }?
 ```
@@ -93,13 +93,12 @@ modifier : classModifier | methodModifier | fieldModifier
 accessModifier : 'public' | 'package' | 'protected' | 'private' | 'deprecated' | 'sealed'
 classModifier : accessModifier | 'final' | 'static' | 'abstract' | 'case' | 'functional'
 methodModifier : accessModifier | 'final' | 'static' | 'abstract' | 'prefix' | 'postfix' | 'infix' | 'inline' | 'synchronized' | 'override'
-fieldModifier : fieldModifier | 'final' | 'const' | 'lazy'
+fieldModifier : accessModifier | 'final' | 'const' | 'lazy'
 parameterModifier : 'lazy' | 'final' | 'var'
 variableModifier : 'lazy' | 'final'
+classKind : 'class' | 'enum' | 'object' | 'interface' | 'annotation'
 
-classType : 'class' | 'enum' | 'object' | 'interface' | 'annotation'
-
-classDeclaration : { classModifier | annotation }? classType identifier typeVariables? parameters? extendsClause? implementsClause? classBody?
+classDeclaration : { classModifier | annotation }? classKind identifier typeVariables? parameters? extendsClause? implementsClause? classBody?
 
 extendsClause : 'extends' type
 implementsClause :  'implements' type { ',' type }?
@@ -107,11 +106,11 @@ implementsClause :  'implements' type { ',' type }?
 annotation : '@' identifier annotationArguments?
 annotationArguments : arrayExpression | arguments
 
-typeVariables : '[' typeVariable { ',' typeVariable }? ']'
+typeVariables : '[' ']' | '[' typeVariable { ',' typeVariable }? ']'
 typeVariable : identifier upperBounds?
 
-parameters : '(' parameter { ',' parameter }? ')'
-parameter : { parameterModifier | annotation }? type identifier ellipsis? { '=' expression}
+parameters : '(' ')' | '(' parameter { ',' parameter }? ')'
+parameter : { parameterModifier | annotation }? type identifier ellipsis? { '=' expression }
 
 classBody : '{' { member }? '}'
 member : field | property | method | constructor
@@ -148,8 +147,9 @@ lowerBound : '>:' type
 ## Expressions
 
 ```sh
-expression : literal | voidValue
+expression : literal | voidValue | thisExpression | superExpression
 expression : statement | access | assignment | constructor | castExpression | instanceOfExpression
+expression : classExpression | typeExpression
 expression : statementList | arrayExpression | tupleExpression
 expression : lambdaExpression | matchExpression | caseExpression
 ```
@@ -193,6 +193,12 @@ namedSubscriptArguments : '[' label expression { ',' label expression } ']'
 
 assignment : access '=' expression
 
+thisExpression : 'this' ( '[' type ']' )?
+superExpression : 'super' ( '[' type ']' )?
+
+classExpression : 'class' type
+typeExpression : 'type' type
+
 castExpression : expression 'as' type
 instanceOfExpression : expression 'is' type
 
@@ -201,13 +207,15 @@ matchBody : caseExpression | '{' { caseExpression }? '}'
 caseExpression : 'case' pattern ( 'if' expression )? ( ':' | '=>' ) expression
 
 lambdaExpression : lambdaParameters? '=>' expression
-lambdaParameters : identifier | parameters | '(' ')' | '(' identifier { ',' identifier }? ')'
+lambdaParameters : parameters | identifier | '(' identifier { ',' identifier }? ')'
 ```
 
 ### Statements
 
 ```sh
 statement : ifStatement | whileStatement | doStatement | forStatement | syncStatement | tryStatement | bytecode
+statement : throwStatement | branchStatement
+
 ifStatement : 'if' '(' expression ')' expression ( 'else' expression )?
 whileStatement : 'while' '(' expression ')' expression
 doStatement : 'do' expression 'while' expression
@@ -216,6 +224,11 @@ syncStatement : 'synchronized' '(' expression ')' expression
 tryStatement : 'try' expression { catchStatement } finallyStatement?
 catchStatement : 'catch' '(' variable ')' expression
 finallyStatement : 'finally' expression
+throwStatement : 'throw' expression
+
+branchStatement : 'break' identifier?
+branchStatement : 'continue' identifier?
+branchStatement : 'goto' identifier
 
 bytecode : '@' '{' { label? instruction }? '}'
 ```
