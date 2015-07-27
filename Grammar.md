@@ -16,12 +16,12 @@ Please note that this is not an exact representation of the Dyvil grammar. It do
 
 ### Character Classes
 ```sh
-alpha : 'a'..'z' | 'A'..'Z'
 binary : '0' | '1'
 decimal : '0'..'9'
 octal : '0'..'7'
 hexadecimal : '0'..'9' | 'a'..'f' | 'A'..'F'
 
+alpha : 'a'..'z' | 'A'..'Z'
 symbol : '=' | '>' | '<' | '+' | '-' | '*' | '/' | '!' | '@' | '#' | '%' | '^' | '&' | '~' | '?' | '|' | '\' | ':'
 ```
 
@@ -32,6 +32,8 @@ identifier : '_'? identifier1 { '_' identifier1 }?
 identifier1 : alpha { alpha | decimal }?
 identifier1 : symbol { symbol }?
 
+wildcard : '_'
+ellipsis : '...'
 null : 'null'
 nil : 'nil'
 boolean : 'true' | 'false'
@@ -60,7 +62,7 @@ stringBody : # TODO
 unit : package? {headerDeclaration}? {classDeclaration}?
 header : package? {headerDeclaration}?
 
-package : 'package' isList
+package : 'package' identifier { '.' identifier }?
 ```
 
 ## Headers
@@ -68,18 +70,18 @@ package : 'package' isList
 ```sh
 headerDeclaration : include | import | using | operatorDeclaration | typeAlias
 
-include : 'include' isList
+include : 'include' identifier { '.' identifier }?
 import : 'import' importPart
 using : 'using' importPart
 importPart : {identifier '.'}? importEnd
-importEnd : identifier # Named Import
+importEnd : identifier ( '=>' identifier )?                  # Named Import
 importEnd : '{' '}' | '{' importPart { ',' importPart }? '}' # Multi-Import
-importEnd : '_' # Package Import
+importEnd : '_'                                              # Package Import
 
 operatorDeclaration : 'prefix' 'operator' identifier
 operatorDeclaration : 'postfix' 'operator' identifier
-operatorDeclaration : 'infix' 'operator' identifier '{' int ',' infixAssoc '}'
-infixAssoc : 'none' | 'left' | 'right'
+operatorDeclaration : 'infix' 'operator' identifier '{' int ( ',' infixAssociativity )? '}'
+infixAssociativity : 'none' | 'left' | 'right'
 
 typeAlias : 'type' identifier '=' type
 ```
@@ -87,17 +89,20 @@ typeAlias : 'type' identifier '=' type
 ## Classes
 
 ```sh
-modifier : accessModifier | classModifier | methodModifier | fieldModifier
+modifier : classModifier | methodModifier | fieldModifier
 accessModifier : 'public' | 'package' | 'protected' | 'private' | 'deprecated' | 'sealed'
-classModifier : 'final' | 'static' | 'abstract' | 'case' | 'functional'
-methodModifier : 'final' | 'static' | 'abstract' | 'prefix' | 'postfix' | 'infix' | 'inline' | 'synchronized' | 'override'
-fieldModifier : 'final' | 'const' | 'lazy'
+classModifier : accessModifier | 'final' | 'static' | 'abstract' | 'case' | 'functional'
+methodModifier : accessModifier | 'final' | 'static' | 'abstract' | 'prefix' | 'postfix' | 'infix' | 'inline' | 'synchronized' | 'override'
+fieldModifier : fieldModifier | 'final' | 'const' | 'lazy'
 parameterModifier : 'lazy' | 'final' | 'var'
 variableModifier : 'lazy' | 'final'
 
 classType : 'class' | 'enum' | 'object' | 'interface' | 'annotation'
 
-classDeclaration : { classModifier | annotation }? classType identifier typeVariables? parameters? ( 'extends' type )? ( 'implements' type { ',' type })? classBody?
+classDeclaration : { classModifier | annotation }? classType identifier typeVariables? parameters? extendsClause? implementsClause? classBody?
+
+extendsClause : 'extends' type
+implementsClause :  'implements' type { ',' type }?
 
 annotation : '@' identifier annotationArguments?
 annotationArguments : arrayExpression | arguments
@@ -106,11 +111,10 @@ typeVariables : '[' typeVariable { ',' typeVariable }? ']'
 typeVariable : identifier upperBounds?
 
 parameters : '(' parameter { ',' parameter }? ')'
-parameter : { parameterModifier | annotation }? type identifier { '=' expression}
+parameter : { parameterModifier | annotation }? type identifier ellipsis? { '=' expression}
 
 classBody : '{' { member }? '}'
-
-member : field | property | method
+member : field | property | method | constructor
 
 field : { fieldModifier | annotation }? type identifier ( '=' expression )?
 
@@ -121,6 +125,8 @@ setterClause : 'set' ':' expression
 method : { methodModifier | annotation }? type identifier typeVariables? parameters throwsClause? methodExpression?
 throwsClause : 'throws' type { ',' type }?
 methodExpression : '=' expression | statementList
+
+constructor : { methodModifier | annotation }? 'new' parameters throwsClause? methodExpression?
 
 ```
 
@@ -232,9 +238,10 @@ internalType : identifier { '/' identifier }?
 ### Patterns
 
 ```sh
-pattern : literal | bindingPattern | tuplePattern | caseClassPattern | typeCheckPattern
+pattern : literal | bindingPattern | tuplePattern | classPattern | typeCheckPattern
 bindingPattern : 'var' identifier
 typeCheckPattern : pattern 'as' type
 tuplePattern : '(' pattern { ',' pattern }? ')'
-caseClassPattern : identifier tuplePattern?
+classPattern : identifier classPatternArguments?
+classPatternArguments : '(' ')' | '(' pattern { ',' pattern }? ')'
 ```
