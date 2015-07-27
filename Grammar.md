@@ -37,7 +37,7 @@ nil : 'nil'
 boolean : 'true' | 'false'
 number : int | long | float | double
 
-int : '-'? ( binaryNum | ocatlNum | decimalNum | hexNum )
+int : '-'? ( binaryNum | octalNum | decimalNum | hexNum )
 binaryNum : binary { binary }?
 octalNum : octal { octal }?
 decimalNum : decimal { decimal }?
@@ -103,7 +103,7 @@ annotation : '@' identifier annotationArguments
 annotationArguments : arrayExpression | arguments
 
 typeVariables : '[' typeVariable { ',' typeVariable }? ']'
-typeVariable : identifier ( '<:' type )?
+typeVariable : identifier upperBounds?
 
 parameters : '(' parameter { ',' parameter }? ')'
 parameter : { parameterModifier | annotation }? type identifier { '=' expression}
@@ -127,19 +127,23 @@ methodExpression : '=' expression | statementList
 ## Types
 
 ```sh
-type : genericType | arrayType | lambdaType | voidType | tupleType | null | var
+type : genericType | arrayType | lambdaType | voidType | tupleType | null | 'var' | wildcardType
 genericType : identifier ('[' type { ',' type } ']')?
 arrayType : '[' type? ']'
 lambdaType : type? '=>' type | '(' ')' '=>' type | '(' type { ',' type }? ')' '=>' type
 voidType : '()'
 tupleType : '(' type { ',' type } ')'
+wildcardType : '_' | '_' upperBounds | '_' lowerBound
+
+upperBounds : { '<:' type }
+lowerBound : '>:' type
 ```
 
 ## Expressions
 
 ```sh
 expression : literal | voidValue
-expression : statement | access | assignment
+expression : statement | access | assignment | castExpression | instanceOfExpression
 expression : statementList | arrayExpression | tupleExpression
 expression : lambdaExpression | matchExpression | caseExpression
 ```
@@ -147,11 +151,11 @@ expression : lambdaExpression | matchExpression | caseExpression
 ### Simple Expressions
 
 ```sh
-literal : number | string | 'true' | 'false' | 'null' | 'nil'
+literal : number | string | boolean | null | nil
 voidValue : '(' ')'
 ```
 
-### Lists Expressions
+### List Expressions
 
 ```sh
 statementList : '{' label? ( expression | variable ) '}'
@@ -180,6 +184,9 @@ subscriptArgumentList : '[' expression { ',' expression } ']'
 namedSubscriptArguments : '[' label expression { ',' label expression } ']'
 
 assignment : access '=' expression
+
+castExpression : expression 'as' type
+instanceOfExpression : expression 'is' type
 
 matchExpression : expression '.'? 'match' matchBody
 matchBody : caseExpression | '{' { caseExpression }? '}'
