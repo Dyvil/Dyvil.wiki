@@ -10,10 +10,12 @@ This page is meant to describe the grammar of a Dyvil file. The following syntax
 
 # The Grammar
 
+Please note that this is not an exact representation of the Dyvil grammar. It does not account for Semicolon Inference or operator precedence, as these are context-dependant and cannot easily be represented in a formal grammar.
+
 ## Tokens
 
 ### Character Classes
-```
+```sh
 alpha : 'a'..'z' | 'A'..'Z'
 binary : '0' | '1'
 decimal : '0'..'9'
@@ -25,7 +27,7 @@ symbol : '=' | '>' | '<' | '+' | '-' | '*' | '/' | '!' | '@' | '#' | '%' | '^' |
 
 ### Tokens
 
-```shell
+```sh
 identifier : '_'? identifier1 { '_' identifier1 }?
 identifier1 : alpha { alpha | decimal }?
 identifier1 : symbol { symbol }?
@@ -35,7 +37,7 @@ nil : 'nil'
 boolean : 'true' | 'false'
 number : int | long | float | double
 
-int : intDec | intHex | intBin | intOct
+int : '-'? ( binaryNum | ocatlNum | decimalNum | hexNum )
 binaryNum : binary { binary }?
 octalNum : octal { octal }?
 decimalNum : decimal { decimal }?
@@ -43,17 +45,18 @@ hexNum : hexadecimal { hexadecimal }?
 long : int 'l' | int 'L'
 
 floatingNum : decimalNum | decimalNum '.' decimalNum
-float : floatingNum | floatingNum 'f' | floatingNum 'F'
-double : floatingNum 'd' | floatingNum 'D'
+float : '-'? ( floatingNum | floatingNum 'f' | floatingNum 'F' )
+double : '-'? ( floatingNum 'd' | floatingNum 'D' )
 
-charString : "'" stringBody "'"
-string : '"' stringBody '"'
+string : string1 | string2
+string1 : "'" stringBody "'"
+string2 : '"' stringBody '"'
 stringBody : # TODO
 ```
 
 ## Dyvil Files
 
-```shell
+```sh
 unit : package? {headerDeclaration}? {classDeclaration}?
 header : package? {headerDeclaration}?
 
@@ -62,25 +65,167 @@ package : 'package' isList
 
 ## Headers
 
-```shell
-headerDeclaration : include | import | using | operatorDeclaration | typealias
+```sh
+headerDeclaration : include | import | using | operatorDeclaration | typeAlias
 
 include : 'include' isList
 import : 'import' importPart
 using : 'using' importPart
 importPart : {identifier '.'}? importEnd
 importEnd : identifier # Named Import
-importEnd : '{' '}' | '{' {importPart ','}? importPart '}' # Multi-Import
+importEnd : '{' '}' | '{' importPart { ',' importPart }? '}' # Multi-Import
 importEnd : '_' # Package Import
 
 operatorDeclaration : 'prefix' 'operator' identifier
 operatorDeclaration : 'postfix' 'operator' identifier
 operatorDeclaration : 'infix' 'operator' identifier '{' int ',' infixAssoc '}'
 infixAssoc : 'none' | 'left' | 'right'
+
+typeAlias : 'type' identifier '=' type
 ```
 
 ## Classes
 
-```shell
-# TODO
+```sh
+modifier : accessModifier | classModifier | methodModifier | fieldModifier
+accessModifier : 'public' | 'package' | 'protected' | 'private' | 'deprecated' | 'sealed'
+classModifier : 'final' | 'static' | 'abstract' | 'case' | 'functional'
+methodModifier : 'final' | 'static' | 'abstract' | 'prefix' | 'postfix' | 'infix' | 'inline' | 'synchronized' | 'override'
+fieldModifier : 'final' | 'const' | 'lazy'
+parameterModifier : 'lazy' | 'final' | 'var'
+variableModifier : 'lazy' | 'final'
+
+classType : 'class' | 'enum' | 'object' | 'interface' | 'annotation'
+
+classDeclaration : { classModifier | annotation }? classType identifier typeVariables? parameters? ( 'extends' type )? ( 'implements' type { ',' type })? classBody?
+
+annotation : '@' identifier annotationArguments
+annotationArguments : arrayExpression | arguments
+
+typeVariables : '[' typeVariable { ',' typeVariable }? ']'
+typeVariable : identifier ( '<:' type )?
+
+parameters : '(' parameter { ',' parameter }? ')'
+parameter : { parameterModifier | annotation }? type identifier { '=' expression}
+
+classBody : '{' { member }? '}'
+
+member : field | property | method
+
+field : { fieldModifier | annotation }? type identifier ( '=' expression )?
+
+property : { fieldModifier | annotation }? type identifier '{' ( getterClause setterClause? | setterClause getterClause? ) '}'
+getterClause : 'get' ':' expression
+setterClause : 'set' ':' expression
+
+method : { methodModifier | annotation }? type identifier typeVariables? parameters throwsClause? methodExpression?
+throwsClause : 'throws' type { ',' type }?
+methodExpression : '=' expression | statementList
+
+```
+
+## Types
+
+```sh
+type : genericType | arrayType | lambdaType | voidType | tupleType | null | var
+genericType : identifier ('[' type { ',' type } ']')?
+arrayType : '[' type? ']'
+lambdaType : type? '=>' type | '(' ')' '=>' type | '(' type { ',' type }? ')' '=>' type
+voidType : '()'
+tupleType : '(' type { ',' type } ')'
+```
+
+## Expressions
+
+```sh
+expression : literal | voidValue
+expression : statement | access | assignment
+expression : statementList | arrayExpression | tupleExpression
+expression : lambdaExpression | matchExpression | caseExpression
+```
+
+### Simple Expressions
+
+```sh
+literal : number | string | 'true' | 'false' | 'null' | 'nil'
+voidValue : '(' ')'
+```
+
+### Lists Expressions
+
+```sh
+statementList : '{' label? ( expression | variable ) '}'
+label : identifier ':'
+variable : { variableModifier | annotation }? type identifier '=' expression
+arrayExpression : '[' ']' | '[' expression { ',' expression }? ']'
+tupleExpression : '(' expression { ',' expression }? ')'
+```
+
+### Compound Expressions
+
+```sh
+access : (expression '.'?)? ( fieldAccess | methodCall | applyCall | subscriptCall )
+fieldAccess : identifier
+methodCall : identifier ( arguments | expression )
+applyCall : arguments
+subscriptCall : expression subscriptArguments
+
+arguments : emptyArguments | argumentList | namedArguments
+emptyArguments : '(' ')'
+argumentList : '(' expression { ',' expression } ')'
+namedArguments : '(' label expression { ',' label expression } ')'
+
+subscriptArguments : '[' ']' | subscriptArgumentList | namedSubscriptArguments
+subscriptArgumentList : '[' expression { ',' expression } ']'
+namedSubscriptArguments : '[' label expression { ',' label expression } ']'
+
+assignment : access '=' expression
+
+matchExpression : expression '.'? 'match' matchBody
+matchBody : caseExpression | '{' { caseExpression }? '}'
+caseExpression : 'case' pattern ( 'if' expression )? ( ':' | '=>' ) expression
+
+lambdaExpression : lambdaParameters? '=>' expression
+lambdaParameters : identifier | parameters | '(' ')' | '(' identifier { ',' identifier }? ')'
+```
+
+### Statements
+
+```sh
+statement : ifStatement | whileStatement | doStatement | forStatement | syncStatement | tryStatement | bytecode
+ifStatement : 'if' '(' expression ')' expression ( 'else' expression )?
+whileStatement : 'while' '(' expression ')' expression
+doStatement : 'do' expression 'while' expression
+forStatement : 'for' '(' variable? ';' expression? ';' expression? ')' expression
+syncStatement : 'synchronized' '(' expression ')' expression
+tryStatement : 'try' expression { catchStatement } finallyStatement?
+catchStatement : 'catch' '(' variable ')' expression
+finallyStatement : 'finally' expression
+
+bytecode : '@' '{' { label? instruction }? '}'
+```
+
+### Bytecode Instructions
+
+```sh
+instruction : simpleInstruction | varInstruction | intInstruction | multiArrayInstruction | fieldInstruction | methodInstruction | jumpInstruction
+simpleInstruction : identifier
+varInstruction : identifier int int
+intInstruction : identifier int
+multiArrayInstruction : identifier string int
+fieldInstruction : identifier internalType identifier internalType
+methodInstruction : identifier internalType identifier '(' ( internalType { ',' internalType } )? ')' internalType
+jumpInstruction : identifier identifier
+
+internalType : identifier { '/' identifier }?
+```
+
+### Patterns
+
+```sh
+pattern : literal | bindingPattern | tuplePattern | caseClassPattern | typeCheckPattern
+bindingPattern : 'var' identifier
+typeCheckPattern : pattern 'as' type
+tuplePattern : '(' pattern { ',' pattern }? ')'
+caseClassPattern : identifier tuplePattern?
 ```
