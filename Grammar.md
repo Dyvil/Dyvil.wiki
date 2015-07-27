@@ -16,6 +16,8 @@ Please note that this is not an exact representation of the Dyvil grammar. It do
 
 ### Character Classes
 ```sh
+any : '\0' .. '\uFFFF'
+
 binary : '0' | '1'
 decimal : '0'..'9'
 octal : '0'..'7'
@@ -29,6 +31,7 @@ symbol : '=' | '>' | '<' | '+' | '-' | '*' | '/' | '!' | '@' | '#' | '%' | '^' |
 
 ```sh
 identifier : '_'? identifier1 { '_' identifier1 }?
+identifier : '`' any '`'
 identifier1 : alpha { alpha | decimal }?
 identifier1 : symbol { symbol }?
 
@@ -51,9 +54,9 @@ float : '-'? ( floatingNum | floatingNum 'f' | floatingNum 'F' )
 double : '-'? ( floatingNum 'd' | floatingNum 'D' )
 
 string : string1 | string2
-string1 : "'" stringBody "'"
-string2 : '"' stringBody '"'
-stringBody : # TODO
+string1 : "'" stringBody? "'"
+string2 : '"' stringBody? '"'
+stringBody : { any }
 ```
 
 ## Dyvil Files
@@ -132,12 +135,13 @@ constructor : { methodModifier | annotation }? 'new' parameters throwsClause? me
 ## Types
 
 ```sh
-type : genericType | arrayType | lambdaType | voidType | tupleType | null | 'var' | wildcardType
-genericType : identifier ('[' type { ',' type } ']')?
+type : 'var' | namedType | genericType | null | arrayType | lambdaType | voidType | tupleType | wildcardType
+namedType : identifier
+genericType : identifier '[' type { ',' type }? ']'
 arrayType : '[' type? ']'
 lambdaType : type? '=>' type | '(' type { ',' type }? ')' '=>' type
 voidType : '(' ')'
-tupleType : '(' type { ',' type } ')'
+tupleType : '(' type { ',' type }? ')'
 wildcardType : '_' | '_' upperBounds | '_' lowerBound
 
 upperBounds : { '<:' type }
@@ -251,7 +255,7 @@ internalType : identifier { '/' identifier }?
 ### Patterns
 
 ```sh
-pattern : literal | bindingPattern | tuplePattern | classPattern | typeCheckPattern
+pattern : literal | '_' bindingPattern | tuplePattern | classPattern | typeCheckPattern
 bindingPattern : 'var' identifier
 typeCheckPattern : pattern 'as' type
 tuplePattern : '(' pattern { ',' pattern }? ')'
