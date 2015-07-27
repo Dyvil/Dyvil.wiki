@@ -130,8 +130,8 @@ methodExpression : '=' expression | statementList
 type : genericType | arrayType | lambdaType | voidType | tupleType | null | 'var' | wildcardType
 genericType : identifier ('[' type { ',' type } ']')?
 arrayType : '[' type? ']'
-lambdaType : type? '=>' type | '(' ')' '=>' type | '(' type { ',' type }? ')' '=>' type
-voidType : '()'
+lambdaType : type? '=>' type | '(' type { ',' type }? ')' '=>' type
+voidType : '(' ')'
 tupleType : '(' type { ',' type } ')'
 wildcardType : '_' | '_' upperBounds | '_' lowerBound
 
