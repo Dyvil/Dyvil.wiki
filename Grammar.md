@@ -99,7 +99,7 @@ classType : 'class' | 'enum' | 'object' | 'interface' | 'annotation'
 
 classDeclaration : { classModifier | annotation }? classType identifier typeVariables? parameters? ( 'extends' type )? ( 'implements' type { ',' type })? classBody?
 
-annotation : '@' identifier annotationArguments
+annotation : '@' identifier annotationArguments?
 annotationArguments : arrayExpression | arguments
 
 typeVariables : '[' typeVariable { ',' typeVariable }? ']'
@@ -143,7 +143,7 @@ lowerBound : '>:' type
 
 ```sh
 expression : literal | voidValue
-expression : statement | access | assignment | castExpression | instanceOfExpression
+expression : statement | access | assignment | constructor | castExpression | instanceOfExpression
 expression : statementList | arrayExpression | tupleExpression
 expression : lambdaExpression | matchExpression | caseExpression
 ```
@@ -168,9 +168,11 @@ tupleExpression : '(' expression { ',' expression }? ')'
 ### Compound Expressions
 
 ```sh
+constructor : 'new' type arguments?
+
 access : (expression '.'?)? ( fieldAccess | methodCall | applyCall | subscriptCall )
 fieldAccess : identifier
-methodCall : identifier ( arguments | expression )
+methodCall : identifier ( arguments? | expression )
 applyCall : arguments
 subscriptCall : expression subscriptArguments
 
