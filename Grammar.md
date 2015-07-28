@@ -25,6 +25,10 @@ hexadecimal : '0'..'9' | 'a'..'f' | 'A'..'F'
 
 alpha : 'a'..'z' | 'A'..'Z'
 symbol : '=' | '>' | '<' | '+' | '-' | '*' | '/' | '!' | '@' | '#' | '%' | '^' | '&' | '~' | '?' | '|' | '\' | ':'
+
+nl : "newline character"
+semi : ';' | nl { nl }?
+comma : ',' | nl { nl }?
 ```
 
 ### Tokens
@@ -32,8 +36,9 @@ symbol : '=' | '>' | '<' | '+' | '-' | '*' | '/' | '!' | '@' | '#' | '%' | '^' |
 ```sh
 identifier : '_'? identifier1 { '_' identifier1 }?
 identifier : '`' any '`'
-identifier1 : alpha { alpha | decimal }?
-identifier1 : symbol { symbol }?
+identifier1 : alpha { alpha | decimal }?  # Alphanumeric Identifier
+identifier1 : symbol { symbol }?          # Symbol Identifier
+identifier1 : '.' '.' { symbol }?         # Dot Identifier
 
 wildcard : '_'
 ellipsis : '...'
@@ -53,17 +58,18 @@ floatingNum : decimalNum | decimalNum '.' decimalNum
 float : '-'? ( floatingNum | floatingNum 'f' | floatingNum 'F' )
 double : '-'? ( floatingNum 'd' | floatingNum 'D' )
 
-string : string1 | string2
-string1 : "'" stringBody? "'"
-string2 : '"' stringBody? '"'
-stringBody : { any }
+charLiteral : "'" { any ^ "'" }? "'"
+stringLiteral : '"' { any ^ '"' }? '"'
+stringStart : '@' '"' { any ^ "\(" }       # Enables String Interpolation Mode
+stringPart : ')' { any ^ '"' ^ "\(" } "\(" # If String Interpolation Mode is on
+stringEnd : ')' { any ^ '"' } '"'          # If String Interpolation Mode is on
 ```
 
 ## Dyvil Files
 
 ```sh
-unit : package? { headerDeclaration }? { classDeclaration }?
-header : package? { headerDeclaration }?
+unit : package? semi { headerDeclaration }? { classDeclaration }?
+header : package? semi { headerDeclaration }?
 
 package : 'package' identifier { '.' identifier }?
 ```
@@ -71,12 +77,12 @@ package : 'package' identifier { '.' identifier }?
 ## Headers
 
 ```sh
-headerDeclaration : include | import | using | operatorDeclaration | typeAlias
+headerDeclaration : ( include | import | using | operatorDeclaration | typeAlias ) semi
 
 include : 'include' identifier { '.' identifier }?
 import : 'import' importPart
 using : 'using' importPart
-importPart : {identifier '.'}? importEnd
+importPart : { identifier '.' }? importEnd
 importEnd : identifier ( '=>' identifier )?                  # Named Import
 importEnd : '{' '}' | '{' importPart { ',' importPart }? '}' # Multi-Import
 importEnd : '_'                                              # Package Import
@@ -101,18 +107,19 @@ parameterModifier : 'lazy' | 'final' | 'var'
 variableModifier : 'lazy' | 'final'
 classKind : 'class' | 'enum' | 'object' | 'interface' | 'annotation'
 
-classDeclaration : { classModifier | annotation }? classKind identifier typeVariables? parameters? extendsClause? implementsClause? classBody?
+classDeclaration : { classModifier | annotation }? classKind identifier
+    typeVariables? parameters? extendsClause? implementsClause? ( classBody | semi )
 
 extendsClause : 'extends' type
-implementsClause :  'implements' type { ',' type }?
+implementsClause :  'implements' type { comma type }?
 
 annotation : '@' identifier annotationArguments?
 annotationArguments : arrayExpression | arguments
 
-typeVariables : '[' ']' | '[' typeVariable { ',' typeVariable }? ']'
+typeVariables : '[' ']' | '[' typeVariable { comma typeVariable }? ']'
 typeVariable : identifier upperBounds?
 
-parameters : '(' ')' | '(' parameter { ',' parameter }? ')'
+parameters : '(' ')' | '(' parameter { comma parameter }? ')'
 parameter : { parameterModifier | annotation }? type identifier ellipsis? { '=' expression }
 
 classBody : '{' { member }? '}'
@@ -125,7 +132,7 @@ getterClause : 'get' ':' expression
 setterClause : 'set' ':' expression
 
 method : { methodModifier | annotation }? type identifier typeVariables? parameters throwsClause? methodExpression?
-throwsClause : 'throws' type { ',' type }?
+throwsClause : 'throws' type { comma type }?
 methodExpression : '=' expression | statementList
 
 constructor : { methodModifier | annotation }? 'new' parameters throwsClause? methodExpression?
@@ -137,11 +144,11 @@ constructor : { methodModifier | annotation }? 'new' parameters throwsClause? me
 ```sh
 type : 'var' | namedType | genericType | null | arrayType | lambdaType | voidType | tupleType | wildcardType
 namedType : identifier
-genericType : identifier '[' type { ',' type }? ']'
+genericType : identifier '[' type { comma type }? ']'
 arrayType : '[' type? ']'
-lambdaType : type? '=>' type | '(' type { ',' type }? ')' '=>' type
+lambdaType : type? '=>' type | '(' type { comma type }? ')' '=>' type
 voidType : '(' ')'
-tupleType : '(' type { ',' type }? ')'
+tupleType : '(' type { comma type }? ')'
 wildcardType : '_' | '_' upperBounds | '_' lowerBound
 
 upperBounds : { '<:' type }
@@ -151,33 +158,29 @@ lowerBound : '>:' type
 ## Expressions
 
 ```sh
-expression : literal | voidValue | thisExpression | superExpression
+expression : literal | stringInterpolation | voidValue | thisExpression | superExpression
 expression : statement | access | assignment | constructor | castExpression | instanceOfExpression
 expression : classExpression | typeExpression
-expression : statementList | arrayExpression | tupleExpression
+expression : arrayExpression | tupleExpression
 expression : lambdaExpression | matchExpression | caseExpression
 ```
 
 ### Simple Expressions
 
 ```sh
-literal : number | string | boolean | null | nil
+literal : number | stringLiteral | charLiteral | boolean | null | nil
 voidValue : '(' ')'
-```
 
-### List Expressions
-
-```sh
-statementList : '{' label? ( expression | variable ) '}'
-label : identifier ':'
-variable : { variableModifier | annotation }? type identifier '=' expression
-arrayExpression : '[' ']' | '[' expression { ',' expression }? ']'
-tupleExpression : '(' expression { ',' expression }? ')'
+stringInterpolation : stringStart expression { stringPart expression }? stringEnd
 ```
 
 ### Compound Expressions
 
 ```sh
+
+arrayExpression : '[' ']' | '[' expression { comma expression }? ']'
+tupleExpression : '(' expression { comma expression }? ')'
+
 constructor : 'new' type arguments?
 
 access : (expression '.'?)? ( fieldAccess | methodCall | applyCall | subscriptCall )
@@ -211,19 +214,23 @@ matchBody : caseExpression | '{' { caseExpression }? '}'
 caseExpression : 'case' pattern ( 'if' expression )? ( ':' | '=>' ) expression
 
 lambdaExpression : lambdaParameters? '=>' expression
-lambdaParameters : parameters | identifier | '(' identifier { ',' identifier }? ')'
+lambdaParameters : parameters | identifier | '(' identifier { comma identifier }? ')'
 ```
 
 ### Statements
 
 ```sh
-statement : ifStatement | whileStatement | doStatement | forStatement | syncStatement | tryStatement | bytecode
+statement : statementList | ifStatement | whileStatement | doStatement | forStatement | syncStatement | tryStatement | bytecode
 statement : throwStatement | branchStatement
 
-ifStatement : 'if' '(' expression ')' expression ( 'else' expression )?
+statementList : '{' label? ( expression | variable ) semi '}'
+label : identifier ':'
+variable : { variableModifier | annotation }? type identifier '=' expression
+
+ifStatement : 'if' '(' expression ')' expression ( semi? 'else' expression )?
 whileStatement : 'while' '(' expression ')' expression
-doStatement : 'do' expression 'while' expression
-forStatement : 'for' '(' variable? ';' expression? ';' expression? ')' expression
+doStatement : 'do' expression semi? 'while' expression
+forStatement : 'for' '(' variable? semi expression? semi expression? ')' expression
 syncStatement : 'synchronized' '(' expression ')' expression
 tryStatement : 'try' expression { catchStatement } finallyStatement?
 catchStatement : 'catch' '(' variable ')' expression
@@ -234,7 +241,7 @@ branchStatement : 'break' identifier?
 branchStatement : 'continue' identifier?
 branchStatement : 'goto' identifier
 
-bytecode : '@' '{' { label? instruction }? '}'
+bytecode : '@' '{' { label? instruction semi }? '}'
 ```
 
 ### Bytecode Instructions
@@ -245,8 +252,8 @@ simpleInstruction : identifier
 varInstruction : identifier int int
 intInstruction : identifier int
 multiArrayInstruction : identifier string int
-fieldInstruction : identifier internalType identifier internalType
-methodInstruction : identifier internalType identifier '(' ( internalType { ',' internalType } )? ')' internalType
+fieldInstruction : identifier internalType '.' identifier ':' internalType
+methodInstruction : identifier internalType '.' identifier '(' ( internalType { ',' internalType } )? ')' ':' internalType
 jumpInstruction : identifier identifier
 
 internalType : identifier { '/' identifier }?
@@ -260,5 +267,5 @@ bindingPattern : 'var' identifier
 typeCheckPattern : pattern 'as' type
 tuplePattern : '(' pattern { ',' pattern }? ')'
 classPattern : identifier classPatternArguments?
-classPatternArguments : '(' ')' | '(' pattern { ',' pattern }? ')'
+classPatternArguments : '(' ')' | '(' pattern { comma pattern }? ')'
 ```
