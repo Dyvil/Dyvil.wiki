@@ -3,10 +3,15 @@ This page is meant to describe the grammar of a Dyvil file. The following syntax
 # Grammar Format
 
 - Rules: Rules are written in the form `name : value` and can be referenced by name.
-- Literals: Literal Tokens are denoted with `''` or `""`. Example: `myRule : myRule '.' myRule
-- Optionals: Optional Tokens or Expressions are denoted with a postfix `?`. Example: `myRule : '1'? myRule`
-- Lists: Repeated token sequences that are valid once or more are denoted with `{}`. Example: `number : '0x'? { digit }`
+- Literals: Literal Tokens are denoted with `''` or `""`.
+  Example: `myRule : myRule '.' myRule`
+- Optionals: Optional Tokens or Expressions are denoted with a postfix `?`.
+  Example: `myRule : '1'? myRule`
+- Lists: Repeated token sequences that are valid once or more are denoted with `{}`.
+  Example: `octalNum : '0x'? octal { octal }`
 - Variations: Variations are either denoted with `|` or by defining the same rule multiple times.
+- Exclusions: If a rule or literal should not be matched, it can be excluded with `^`.
+  Example: `charLiteral : "'" { any ^ "'" }? "'"`
 
 # The Grammar
 
@@ -34,6 +39,11 @@ comma : ',' | nl { nl }?
 ### Tokens
 
 ```sh
+comment : lineComment | multiLineComment | docComment
+lineComment : '//' { any ^ nl } nl
+multiLineComment : '/*' { any ^ '*/' } '*/'
+docComment : '/**' { any ^ '*/' } '*/'
+
 identifier : '_'? identifier1 { '_' identifier1 }?
 identifier : '`' any '`'
 identifier1 : alpha { alpha | decimal }?  # Alphanumeric Identifier
@@ -48,10 +58,10 @@ boolean : 'true' | 'false'
 number : int | long | float | double
 
 int : '-'? ( binaryNum | octalNum | decimalNum | hexNum )
-binaryNum : binary { binary }?
-octalNum : octal { octal }?
+binaryNum : '0b' binary { binary }?
+octalNum : '0o' octal { octal }?
 decimalNum : decimal { decimal }?
-hexNum : hexadecimal { hexadecimal }?
+hexNum : '0x' hexadecimal { hexadecimal }?
 long : int 'l' | int 'L'
 
 floatingNum : decimalNum | decimalNum '.' decimalNum
@@ -68,10 +78,10 @@ stringEnd : ')' { any ^ '"' } '"'          # If String Interpolation Mode is on
 ## Dyvil Files
 
 ```sh
-unit : package? semi { headerDeclaration }? { classDeclaration }?
-header : package? semi { headerDeclaration }?
+unit : package? { headerDeclaration }? { classDeclaration }?
+header : package? { headerDeclaration }?
 
-package : 'package' identifier { '.' identifier }?
+package : 'package' identifier { '.' identifier }? semi
 ```
 
 ## Headers
@@ -117,19 +127,20 @@ annotation : '@' identifier annotationArguments?
 annotationArguments : arrayExpression | arguments
 
 typeVariables : '[' ']' | '[' typeVariable { comma typeVariable }? ']'
-typeVariable : identifier upperBounds?
+typeVariable : variance? identifier upperBounds?
+variance : '+' | '-'
 
 parameters : '(' ')' | '(' parameter { comma parameter }? ')'
 parameter : { parameterModifier | annotation }? type identifier ellipsis? { '=' expression }
 
-classBody : '{' { member }? '}'
+classBody : '{' { member semi }? '}'
 member : field | property | method | constructor
 
 field : { fieldModifier | annotation }? type identifier ( '=' expression )?
 
 property : { fieldModifier | annotation }? type identifier '{' ( getterClause setterClause? | setterClause getterClause? ) '}'
-getterClause : 'get' ':' expression
-setterClause : 'set' ':' expression
+getterClause : { fieldModifier }? 'get' ':' expression
+setterClause : { fieldModifier }? 'set' ':' expression
 
 method : { methodModifier | annotation }? type identifier typeVariables? parameters throwsClause? methodExpression?
 throwsClause : 'throws' type { comma type }?
@@ -145,13 +156,15 @@ constructor : { methodModifier | annotation }? 'new' parameters throwsClause? me
 type : 'var' | namedType | genericType | null | arrayType | lambdaType | voidType | tupleType | wildcardType
 namedType : identifier
 genericType : identifier '[' type { comma type }? ']'
-arrayType : '[' type? ']'
-lambdaType : type? '=>' type | '(' type { comma type }? ')' '=>' type
+arrayType : '[' type? ']' # The type is optional because [] evaluates to [any]
+lambdaType : '(' ')' '=>' type | '=>' type
+lambdaType : type '=>' type | '(' type { comma type }? ')' '=>' type
 voidType : '(' ')'
 tupleType : '(' type { comma type }? ')'
-wildcardType : '_' | '_' upperBounds | '_' lowerBound
+wildcardType : '_' | '_' upperBound | '_' lowerBound
 
 upperBounds : { '<:' type }
+upperBound : '<:' type
 lowerBound : '>:' type
 ```
 
