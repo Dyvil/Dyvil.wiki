@@ -109,13 +109,13 @@ typeAlias : 'type' identifier '=' type
 
 ```sh
 modifier : classModifier | methodModifier | fieldModifier
-accessModifier : 'public' | 'package' | 'protected' | 'private' | 'deprecated' | 'sealed'
-classModifier : accessModifier | 'final' | 'static' | 'abstract' | 'case' | 'functional'
+accessModifier : 'public' | 'package' | 'protected' | 'private' | 'deprecated' | 'internal'
+classModifier : accessModifier | 'final' | 'static' | 'abstract' | 'case' | 'functional' | 'sealed'
 methodModifier : accessModifier | 'final' | 'static' | 'abstract' | 'prefix' | 'postfix' | 'infix' | 'inline' | 'synchronized' | 'override'
 fieldModifier : accessModifier | 'final' | 'const' | 'lazy'
 parameterModifier : 'lazy' | 'final' | 'var'
 variableModifier : 'lazy' | 'final'
-classKind : 'class' | 'enum' | 'object' | 'interface' | 'annotation'
+classKind : 'class' | 'enum' | 'object' | 'interface' | 'annotation' | 'extension'
 
 classDeclaration : { classModifier | annotation }? classKind identifier
     typeVariables? parameters? extendsClause? implementsClause? ( classBody | semi )
@@ -153,7 +153,7 @@ constructor : { methodModifier | annotation }? 'new' parameters throwsClause? me
 ## Types
 
 ```sh
-type : 'var' | namedType | genericType | null | arrayType | lambdaType | voidType | tupleType | wildcardType
+type : namedType | genericType | null | arrayType | lambdaType | voidType | tupleType | wildcardType
 namedType : identifier
 genericType : identifier '[' type { comma type }? ']'
 arrayType : '[' type? ']' # The type is optional because [] evaluates to [any]
@@ -194,7 +194,7 @@ stringInterpolation : stringStart expression { stringPart expression }? stringEn
 arrayExpression : '[' ']' | '[' expression { comma expression }? ']'
 tupleExpression : '(' expression { comma expression }? ')'
 
-constructor : 'new' type arguments?
+constructor : 'new' type arguments? classBody?
 
 access : (expression '.'?)? ( fieldAccess | methodCall | applyCall | subscriptCall )
 fieldAccess : identifier
