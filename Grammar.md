@@ -15,7 +15,7 @@ This page is meant to describe the grammar of a Dyvil file. The following syntax
 
 # The Grammar
 
-Please note that this is not an exact representation of the Dyvil grammar. It does not account for Semicolon Inference or operator precedence, as these are context-dependant and cannot easily be represented in a formal grammar. Furthermore, it might be possible that the actual Dyvil parser as used by the [[Dyvil Compiler]] accepts a wider grammar, and would not raise an error in cases in which a parser built from this grammar would.
+Please note that this is not an exact representation of the Dyvil grammar. It does not account for Semicolon Inference or operator precedence, as these are context-dependant and cannot easily be represented in a formal grammar. Furthermore, it might be possible that the actual Dyvil parser as used by the [[Dyvil Compiler]] accepts a wider grammar, and would not raise an error in cases in which a parser built from this grammar would, or this grammar describes features that are not currently implemented in the Dyvil Compiler.
 
 ## Tokens
 
@@ -78,8 +78,8 @@ stringEnd : ')' { any ^ '"' } '"'          # If String Interpolation Mode is on
 ## Dyvil Files
 
 ```sh
-unit : package? { headerDeclaration }? { classDeclaration }?
-header : package? { headerDeclaration }?
+unit : package? { headerPart }? headerDeclaration? { classDeclaration }?
+header : package? { headerPart }? headerDeclaration?
 
 package : 'package' identifier { '.' identifier }? semi
 ```
@@ -87,7 +87,8 @@ package : 'package' identifier { '.' identifier }? semi
 ## Headers
 
 ```sh
-headerDeclaration : ( include | import | using | operatorDeclaration | typeAlias ) semi
+headerDeclaration : { accessModifier | annotation }? 'header' identifier
+headerPart : ( include | import | using | operatorDeclaration | typeAlias ) semi
 
 include : 'include' identifier { '.' identifier }?
 import : 'import' importPart
@@ -115,7 +116,7 @@ methodModifier : accessModifier | 'final' | 'static' | 'abstract' | 'prefix' | '
 fieldModifier : accessModifier | 'final' | 'const' | 'lazy'
 parameterModifier : 'lazy' | 'final' | 'var'
 variableModifier : 'lazy' | 'final'
-classKind : 'class' | 'enum' | 'object' | 'interface' | 'annotation' | 'extension'
+classKind : 'class' | 'enum' | 'object' | 'interface' | '@' 'interface' | 'extension'
 
 classDeclaration : { classModifier | annotation }? classKind identifier
     typeVariables? parameters? extendsClause? implementsClause? ( classBody | semi )
