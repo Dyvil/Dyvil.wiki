@@ -86,6 +86,20 @@ Headers (Header Files and class file headers) are the only place where it is all
 
 ## Type Aliases
 
+Type Aliases allow you to define named aliases for complex types using a simple syntax:
+
+```scala
+type Ints = List[int]
+```
+
+## Header Declarations
+
+Headers and Class Files can be optionally attributes with a Header Declaration. This allows you to use Class Files in `include` declarations and makes it possible to give a header custom access modifiers and annotations:
+
+```scala
+public @Annotated header Foo
+```
+
 ## Header Files
 
 Unlike ordinary [[classes|Classes]], **Header Files** are a special file type that allows the collection of `import` and `using` declarations, operators and type aliases. They are created with the `.dyh` or `.dyvilh` file extension and only allow the definition of the above header elements, but not classes. They are parsed and evaluated in a compilation run prior to ordinary classes in order to make operator definitions work correctly. Furthermore, Header Files differ from other classes in that they are not compiled to `.class` files, but to an object code representation with the `.dyo` file extension.
