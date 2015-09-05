@@ -5,7 +5,7 @@ This page is meant to describe the grammar of a Dyvil file. The following syntax
 - Rules: Rules are written in the form `name : value` and can be referenced by name.
 - Literals: Literal Tokens are denoted with `''` or `""`.
   Example: `myRule : myRule '.' myRule`
-- Optionals: Optional Tokens or Expressions are denoted with a postfix `?`.
+- Optionals: Optional Tokens or Expressions are denoted with a postfix `?` or surrounded by square brackets `[ ]`.
   Example: `myRule : '1'? myRule`
 - Lists: Repeated token sequences that are valid once or more are denoted with `{}`.
   Example: `octalNum : '0x'? octal { octal }`
@@ -237,9 +237,10 @@ lambdaParameters : parameters | identifier | '(' identifier { comma identifier }
 statement : statementList | ifStatement | whileStatement | doStatement | forStatement | syncStatement | tryStatement | bytecode
 statement : throwStatement | branchStatement
 
-statementList : '{' label? ( expression | variable ) semi '}'
+statementList : '{' '}' | '{' statementListElement { semi statementListPart } '}'
+statementListPart : label? ( expression | variable )
 label : identifier ':'
-variable : { variableModifier | annotation }? type identifier '=' expression
+variable : ( variableModifier | annotation )? type identifier '=' expression
 
 ifStatement : 'if' '(' expression ')' expression ( semi? 'else' expression )?
 whileStatement : 'while' '(' expression ')' expression
@@ -255,7 +256,8 @@ branchStatement : 'break' identifier?
 branchStatement : 'continue' identifier?
 branchStatement : 'goto' identifier
 
-bytecode : '@' '{' { label? instruction semi }? '}'
+bytecode : '@' '{' '}' | '@' '{' bytecodePart { semi bytecodePart }? '}'
+bytecodePart : label? instruction
 ```
 
 ### Bytecode Instructions
@@ -276,10 +278,10 @@ internalType : identifier { '/' identifier }?
 ### Patterns
 
 ```sh
-pattern : literal | '_' bindingPattern | tuplePattern | classPattern | typeCheckPattern
+pattern : literal | '_' | bindingPattern | tuplePattern | classPattern | typeCheckPattern
 bindingPattern : 'var' identifier
 typeCheckPattern : pattern 'as' type
-tuplePattern : '(' pattern { ',' pattern }? ')'
+tuplePattern : '(' pattern { comma pattern }? ')'
 classPattern : identifier classPatternArguments?
 classPatternArguments : '(' ')' | '(' pattern { comma pattern }? ')'
 ```
