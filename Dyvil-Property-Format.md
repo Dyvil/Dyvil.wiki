@@ -95,3 +95,17 @@ In the above example, `Button` represents a builder for the `Button` type. All p
 button = new Button
 button.text = "Click Me"
 ```
+
+Builders can also use parenthesis to shorten the constructor. As with method calls in Dyvil, the parameter names may also be stated explicitly:
+
+```
+color = Color(255, 255, 255)
+color = Color(r: 255, g: 127, b: 127)
+```
+
+Furthermore, it is possible to mix parenthesis with blocks:
+
+```
+button = Button(text: "Click Me") {
+  visible = false
+}
