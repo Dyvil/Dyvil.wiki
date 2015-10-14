@@ -82,6 +82,43 @@ window.height = 300
 
 Properties are simple assignments of values to keys. They can only be used within nodes or builder blocks and are dependant on the context in which they occur. In the above example, `width = 500` and `height = 300` represent the properties `width` and `height` with their corresponding values.
 
+# Access
+
+Access Expressions allow flattening the node structure. For example,
+
+```
+gui {
+//^ the node head
+  window {
+    width = 500
+    height = 300
+  }
+}
+```
+
+can be simplified to
+
+```
+gui.window {
+   width = 500
+   height = 300
+}
+```
+
+or
+
+```
+gui.window.width = 500
+gui.window.height = 300
+```
+
+Analogously, any Access Expression can be converted to a slightly more verbose Node:
+
+```
+library.version = "1.0.0"
+library { version = "1.0.0" }
+```
+
 # Builders
 
 Builders are a special form of values. They could be described as constructors in Dyvil terms, but have a much more elegant syntax.
