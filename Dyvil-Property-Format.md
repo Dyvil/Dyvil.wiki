@@ -3,7 +3,14 @@ The format is based on two fundamental concepts: Nodes and Properties. Nodes all
 
 # Values
 
-Values provide the atomic building parts of the Dyvil Property Format. There are 6 types of values in the format, all of which behave exactly the same as in Dyvil itself.
+Values provide the atomic building parts of the Dyvil Property Format. There are seven types of values in the format, all of which behave exactly the same as in Dyvil itself.
+
+- Identifiers
+
+```
+name = dyvil
+package = test
+```
 
 - Booleans
 
