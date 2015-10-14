@@ -10,11 +10,7 @@ Values provide the atomic building parts of the Dyvil Property Format. There are
 ```
 name = dyvil
 package = test
-```
-
-- Booleans
-
-```
+// including booleans
 visible = true
 enabled = false
 ```
