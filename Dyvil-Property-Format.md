@@ -59,8 +59,7 @@ map = [ "a" : "A", "b" : "B" ]
 Nodes represent existing values, and the block in a node expression contains more nodes and properties which are meant to be applied to the node head.
 
 ```
-gui {
-//^ the node head
+gui { // <- node head
   window {
     width = 500
     height = 300
@@ -88,7 +87,6 @@ Access Expressions allow flattening the node structure. For example,
 
 ```
 gui {
-//^ the node head
   window {
     width = 500
     height = 300
