@@ -22,7 +22,7 @@ value : literal | identifier | list | map | builder
 literal : number | stringLiteral | charLiteral | boolean | null
 
 list : '[' ']' | '[' value { ',' value }? ']'
-map : ':'? ( '{' '}' | '{' value ':' value { ',' value ':' value }? '}' )
+map : '{' '}' | '{' value ':' value { ',' value ':' value }? '}'
 
 builder : identifier parameters? nodeBody?
 
