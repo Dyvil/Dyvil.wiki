@@ -51,7 +51,8 @@ list = [ "a", [ "nested, "list" ] ]
 - Maps
 
 ```
-map = [ "a" : "A", "b" : "B" ]
+map = { "a" : "A", "b" : "B" }
+map = { name : "map", type : map, size : 3 }
 ```
 
 # Nodes
