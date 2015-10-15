@@ -17,7 +17,7 @@ nodeBody : '{' { nodeElement } '}'
 
 ### Values
 
-```
+```sh
 value : literal | identifier | list | map | builder
 literal : number | stringLiteral | charLiteral | boolean | null
 
