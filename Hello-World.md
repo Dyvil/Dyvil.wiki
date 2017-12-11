@@ -1,6 +1,6 @@
 The following tutorial will guide you through the creation of a simple `Hello World!` program in Dyvil. It only includes the source code and it's explanation, information about how to setup a workspace and how to compile the program can be found in [[Setup]].
 
-##Source Code
+## Source Code
 
 ```java
 package dyvil.example
@@ -11,9 +11,9 @@ public class HelloWorld
 }
 ```
 
-##Explanation
+## Explanation
 
-###The [[Header|Headers]]
+### The [[Header|Headers]]
 
 The header of this program only consists of the package declaration, which ensures that the file is in the correct place. The package declaration `dyvil.example` requires the class file to be in a folder structure like this
 
@@ -25,11 +25,11 @@ The header of this program only consists of the package declaration, which ensur
 
 The HelloWorld class does not need any import declarations due to it's simplicity. However, in most classes `import` and `using` will be used quite commonly, and information about them can be found on [[Import and Using|Headers#Imports and Using]].
 
-##The [[Class Declaration|Classes#Declaration]]
+## The [[Class Declaration|Classes#Declaration]]
 
 Class Declarations in Dyvil work mostly the same as in Java. The `HelloWorld` class implicitly inherits all behaviour from `java.lang.Object`, the base class of all reference [[types|Types]] in Dyvil and Java. The `public` keyword in front of the class declaration also works exactly the same as in Java, which means that every class from every package can access the `HelloWorld` class freely.
 
-##The `main` [[Method|Methods]]
+## The `main` [[Method|Methods]]
 
 The `main` Method is the entry point of all Java and Dyvil applications. However, to avoid having to manually pass the main type to a `java` command such as
 
@@ -37,7 +37,7 @@ The `main` Method is the entry point of all Java and Dyvil applications. However
 
 and since the compiler allows automatic JAR generation, the main type has to be specified in the compiler configuration file. This also allows the compiler to run tests correctly. How to define the main type in a config file can be found in [[Setup]].
 
-###Signature
+### Signature
 
 The `main` method is a `public` (i.e. publicly accessible by all classes) and `static` method. That means that it does not have a receiver, and can be called with an optional type receiver, as shown in the below example.
 
@@ -50,7 +50,7 @@ The return type of the `main` method is `void`, which means that it does not hav
 
 The `main` method only takes one parameter of type `[String]`, which is the Dyvil syntax for `String[]` in Java, or an array of Strings. The name of the parameter `args` can be an arbitrary name without having an effect on the semantics of the method, however, it is referenced by that name from within the body of the method.
 
-###Implementation
+### Implementation
 
 The implementation of the `main` is as simply as it gets: `println "Hello World!"`. Other than in Java, it is possible to declare the body of a method by putting `=` behind it's signature. This allows short methods such as getters to be written in a concise way.
 
